@@ -162,6 +162,15 @@ jobs:
         run: uv run python gihyo_sd_to_kindle.py
 ```
 
+### 定期実行が止まらないようにする
+
+公開リポジトリは、60日間コミットが無いとGitHubが`schedule`を自動で止めます（`disabled_inactivity`）。
+月1回しか動かないワークフローはこれに掛かるため、このリポジトリのワークフローは実行のたびに空コミット（`chore: keepalive`）をpushしています。
+
+- ジョブに`permissions: contents: write`が必要です
+- 送信に失敗した月も止まらないよう、`if: always()`で実行しています
+- 止まってしまった場合は、「Actions」タブでワークフローを有効に戻してから手動実行します
+
 ## トラブルシューティング
 
 ### ログインに失敗する

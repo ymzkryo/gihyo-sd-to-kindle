@@ -9,6 +9,9 @@ on:
 jobs:
   send-to-kindle:
     runs-on: ubuntu-latest
+    # 末尾の「Keep the schedule alive」で空コミットを push するために要る
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -109,3 +112,15 @@ jobs:
                 }
               ]
             }'
+
+      # 公開 repo は 60 日間コミットが無いと、GitHub が schedule を自動で止める
+      # （2026-10-19 に disabled_inactivity で止まり、11/18 分が送られなかった）。
+      # 実行のたびに空コミットを積んで、repo を動いている状態に保つ。
+      # 送信に失敗した月も止まらないように always() で回す
+      - name: Keep the schedule alive
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "chore: keepalive (run #${{ github.run_number }})"
+          git push
